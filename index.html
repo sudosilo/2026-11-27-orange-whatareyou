@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHAT ARE YOU?</title>
+<style>
+:root{
+  --bg:#fff8e7;--ink:#1c1c1c;--card:#ffffff;--line:#1c1c1c;
+  --y:#ffd23f;--t:#3bceac;--p:#ee4266;--b:#4d9de0;--o:#ff8c42;--g:#7bc950;--v:#a27bd8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;min-height:100vh;
+  background-image:radial-gradient(#e9dcb8 1.2px,transparent 1.2px);background-size:18px 18px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+header{text-align:center;margin-bottom:18px}
+.logo{display:inline-block;background:var(--y);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);
+  padding:10px 20px;transform:rotate(-2deg);font-family:Impact,"Arial Black",sans-serif;font-size:clamp(2rem,8vw,3.2rem);letter-spacing:1px}
+.tag{margin-top:12px;font-size:.9rem;font-style:italic}
+.nav{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+.btn{background:var(--card);border:3px solid var(--line);box-shadow:3px 3px 0 var(--line);padding:9px 14px;
+  font:inherit;font-weight:bold;cursor:pointer;color:var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+.btn.primary{background:var(--t)}
+.btn.pink{background:var(--p);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:14px}
+.tile{border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:14px 10px;text-align:center;cursor:pointer;
+  transition:transform .12s;position:relative;min-height:130px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.tile:hover{transform:rotate(-1.5deg) scale(1.03)}
+.tile .ic{font-size:2.4rem}
+.tile .nm{font-weight:bold;font-size:.95rem}
+.tile .done{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;font-size:.65rem;padding:2px 6px}
+.panel{background:var(--card);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:20px;margin-top:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:10px;font-weight:bold}
+.bar{height:12px;border:2px solid var(--line);background:#fff;margin-bottom:16px}
+.fill{height:100%;background:var(--p);transition:width .3s}
+.qtext{font-size:1.3rem;font-weight:bold;margin-bottom:16px;line-height:1.35}
+.ans{display:block;width:100%;text-align:left;margin-bottom:10px;background:#fff;border:3px solid var(--line);
+  padding:12px 14px;font:inherit;font-size:1rem;cursor:pointer;box-shadow:3px 3px 0 var(--line);color:var(--ink)}
+.ans:hover{background:var(--y)}
+.ans span{font-weight:bold;margin-right:8px}
+.res{text-align:center}
+.res .big{font-size:4.5rem;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.res .youare{font-size:.85rem;letter-spacing:3px;margin-top:6px}
+.res h2{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(1.8rem,7vw,2.6rem);margin:6px 0 10px;letter-spacing:.5px}
+.res p{font-size:1.05rem;line-height:1.55;max-width:520px;margin:0 auto 14px}
+.meter{max-width:420px;margin:0 auto 16px;text-align:left;font-size:.8rem}
+.mrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+.mrow b{width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtrack{flex:1;height:10px;border:2px solid var(--line);background:#fff}
+.mfill{height:100%}
+.code{font-family:"Courier New",monospace;background:var(--bg);border:2px dashed var(--line);padding:10px;margin:10px auto;
+  max-width:420px;word-break:break-all;font-weight:bold}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+input.inp{font:inherit;border:3px solid var(--line);padding:10px;width:100%;max-width:420px;font-family:"Courier New",monospace}
+.match-out{margin-top:16px;text-align:center}
+.pct{font-family:Impact,"Arial Black",sans-serif;font-size:4rem;color:var(--p)}
+.small{font-size:.85rem;margin-top:6px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.wcard{border:3px solid var(--line);padding:12px;box-shadow:3px 3px 0 var(--line)}
+.wcard .q{font-size:.75rem;font-weight:bold;letter-spacing:1px}
+.wcard .r{font-size:1.1rem;font-weight:bold;margin-top:4px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;
+  font-weight:bold;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{text-align:center;font-size:.75rem;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">WHAT ARE YOU?</div>
+    <div class="tag">Ten questions. One truth. Zero science.</div>
+    <div class="nav">
+      <button class="btn" onclick="home()">All Quizzes</button>
+      <button class="btn" onclick="wall()">My Wall</button>
+      <button class="btn pink" onclick="matchScreen()">Match Me</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer>Results are for fun. The cheese does not lie, though.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS=["var(--y)","var(--t)","var(--p)","var(--b)","var(--o)","var(--g)","var(--v)"];
+
+const QUIZZES=[
+{id:"cheese",title:"What Cheese Are You?",icon:"🧀",
+results:[
+["Aged Parmesan","Two years in a cellar made you complex, patient and impossible to replace. People underestimate you once."],
+["Sharp Cheddar","Direct, dependable and sharper every year. Everyone knows where they stand with you."],
+["Stinky Washed Rind","The one people warn others about, and the one they cannot stop talking about. Worth the smell."],
+["Creamy Brie","Soft, inviting and a little fancy. You make any room more civilized just by showing up."],
+["Holey Swiss","Steady, mild and full of space for others. The backbone of every good sandwich."],
+["Moody Blue","Bold, veined with drama, not for everyone. Your fans are devoted for life."]],
+q:[
+["You walk into a party. Where do you end up?",["Center of the room",1,5],["By the snacks",3,4],["Porch with two deep thinkers",0,3],["Wherever smells weird",2,5]],
+["Saturday morning plan?",["Up at 6 with a list",1,0],["Sleep till noon",3,4],["Coffee and a book",0,3],["Outside getting muddy",2,4]],
+["A friend shows you a bad haircut.",["Tell them straight",1,5],["Gentle redirect",3,4],["Praise the boldness",5,2],["Say it will grow on you",0,3]],
+["Rules are...",["Load bearing",4,3],["Suggestions",2,5],["Mine, if I wrote them",1,0],["Made to be bent with skill",0,2]],
+["Pick a place.",["Green hills and cows",4,3],["Cold mountain cliff",1,5],["Damp ancient cave",2,5],["Quiet cellar",0,1]],
+["A crisis hits. You...",["Go calm and still",0,4],["Escalate until you win",1,5],["Feed everyone first",3,4],["Vanish and return with a fix",2,0]],
+["People say you are...",["A lot at first",2,5],["The same every day",4,3],["Hard to figure out",0,5],["The sharpest one here",1,0]],
+["Free afternoon?",["Start a project",1,0],["Cook something huge",3,4],["Long solo walk",0,5],["Ferment something",2,0]],
+["Best quality?",["Depth",0,5],["Reliability",4,3],["Intensity",1,5],["No filter",2,1]],
+["Getting older means...",["Getting better",0,1],["Fine, fresh is good too",3,4],["Getting sharper",1,0],["Getting weirder, good",2,5]]]},
+
+{id:"car",title:"What Car Are You?",icon:"🚗",
+results:[
+["Lifted Pickup","Loud, tough and always the one hauling everybody's stuff. Mud is your love language."],
+["Beige Minivan","Reliable, roomy and secretly the hero of every family story. Snacks in every door."],
+["Vintage Convertible","Top down, slow road, perfect sunset. You turn errands into scenes from a movie."],
+["Rally Hatchback","Small, fast and sideways on purpose. You take every curve like it owes you money."],
+["Quiet Electric Sedan","Smooth, efficient and always charged up. You arrive before anyone hears you coming."],
+["Desert Dune Buggy","No doors, no roof, no plan. Pure off grid chaos with sand in every crevice."]],
+q:[
+["Your ideal road?",["Dirt with ruts",0,5],["School pickup lane",1,4],["Coastal highway",2,3],["Mountain switchbacks",3,5]],
+["What is in your trunk?",["Tow strap and shovel",0,3],["Snacks and spare socks",1,4],["A picnic blanket",2,1],["Sand. Just sand.",5,0]],
+["Road trip music?",["Loud and twangy",0,5],["Podcasts for the kids",1,4],["Old records",2,1],["Fast electronic",3,4]],
+["Someone cuts you off.",["Lay on the horn",0,3],["Let them go",1,4],["Wave politely",2,1],["Pass them on the next curve",3,5]],
+["Weekend plan?",["Haul something heavy",0,1],["Errands, so many errands",1,4],["Sunset cruise",2,4],["Off grid wandering",5,0]],
+["How do you handle mud?",["Drive straight through it",0,5],["Avoid it",4,1],["Mud? Top is down, no thanks",2,4],["Slide through sideways",3,5]],
+["Maintenance style?",["I fix it myself",0,3],["Dealer every 5k",4,1],["Lovingly polished",2,4],["Tape and hope",5,3]],
+["Friends call you when...",["They need a couch moved",0,1],["They need a ride",1,4],["They want a nice evening",2,4],["They want chaos",5,3]],
+["Fuel of choice?",["Diesel",0,5],["Whatever is cheapest",1,3],["Premium only",2,4],["A wall plug",4,1]],
+["Your speed in life?",["Steady and strong",0,1],["Speed limit exactly",1,4],["Slow and scenic",2,0],["Redline",3,5]]]},
+
+{id:"lover",title:"What Kind of Lover Are You?",icon:"💘",
+results:[
+["The Slow Burn","Patient, steady and worth the wait. Your love builds like a campfire that lasts all night."],
+["The Firework","Big sparks, bold moves, zero hesitation. Every date with you is an event."],
+["The Poet","You love with words, notes and moonlight. Your texts get screenshotted and saved forever."],
+["The Caretaker","Soup when they are sick, coffee how they like it. You love by showing up."],
+["The Adventurer","Your idea of romance is a plane ticket and no itinerary. Keep up or get left at the airport."],
+["The Comedian","You flirt with jokes and win hearts with bits. Laughing together is your whole thing."]],
+q:[
+["Perfect date night?",["Long dinner, longer talk",0,2],["Something loud and spontaneous",1,4],["Stargazing with a notebook",2,0],["Cooking for them at home",3,0]],
+["How do you flirt?",["Eye contact and patience",0,2],["Bold opener",1,5],["A clever note",2,5],["Bring them soup",3,0]],
+["Love language?",["Quality time",0,3],["Physical touch",1,4],["Words",2,0],["Acts of service",3,1]],
+["First kiss timing?",["When it is earned",0,2],["First date, obviously",1,4],["Under a full moon",2,0],["After trust is built",3,0]],
+["A fight happens. You...",["Wait, then talk it out",0,3],["Big emotions, big makeup",1,2],["Write it down first",2,0],["Make tea and fix it",3,5]],
+["Best gift?",["The thing they hinted at months ago",0,3],["Surprise weekend trip",4,1],["Handwritten poem",2,0],["Joke gift that is secretly sweet",5,3]],
+["Ideal trip together?",["Cabin, fire, no plans",0,3],["Wherever the flight is cheapest",4,1],["Old city with bookshops",2,0],["Theme park",5,4]],
+["Texting style?",["Few words, all meaning",0,2],["Rapid fire",1,5],["Paragraphs",2,3],["Memes only",5,4]],
+["What wins you over?",["Patience",0,3],["Confidence",1,4],["Wit",2,5],["Kindness",3,0]],
+["Romance is...",["A long game",0,3],["A spark",1,4],["A story",2,0],["A punchline",5,1]]]},
+
+{id:"date",title:"What First Date Are You?",icon:"🌹",
+results:[
+["Late Night Diner","Pancakes at 2 AM and conversations that wander everywhere. You are cozy chaos."],
+["Museum Stroll","Curious, quiet and full of fun facts. You make people smarter just by walking next to them."],
+["Sunrise Hike","Early, tough and a little sweaty. The view at the top is the whole point."],
+["Karaoke Bar","Loud, brave and slightly off key. You turn strangers into backup singers."],
+["Home Cooked Dinner","Warm, generous and secretly a great cook. Nobody leaves your table hungry."],
+["Random Road Trip","Grab a map, pick a direction, see what happens. You are a story waiting to be told."]],
+q:[
+["Pick a time.",["2 AM",0,3],["Rainy afternoon",1,4],["5 AM",2,5],["Friday 9 PM",3,0]],
+["Small talk topic?",["Weird dreams",0,5],["Art and history",1,2],["Trails and gear",2,5],["Embarrassing stories",3,0]],
+["Dress code?",["Hoodie",0,4],["Nice jacket",1,4],["Boots and a hat",2,5],["Something shiny",3,1]],
+["Ideal snack?",["Pie",0,4],["Tiny fancy pastry",1,4],["Trail mix",2,5],["Bar fries",3,0]],
+["Awkward silence?",["Order more coffee",0,1],["Point at a painting",1,2],["Enjoy the view",2,1],["Grab the mic",3,5]],
+["Who pays?",["Split it",0,3],["I planned it, I pay",1,4],["It was outside, it was free",2,5],["Whoever loses the bet",3,5]],
+["Phone rule?",["Out for photos only",1,2],["Face down",4,0],["No signal anyway",2,5],["Out for recording the singing",3,5]],
+["Second date?",["Same booth",0,4],["Another exhibit",1,0],["Bigger mountain",2,5],["Duet night",3,1]],
+["Your vibe?",["Night owl",0,3],["Curious",1,5],["Early riser",2,4],["Show off",3,1]],
+["Best compliment?",["You are fun at 2 AM",0,3],["You know so much",1,2],["You are tough",2,5],["You are a great cook",4,1]]]},
+
+{id:"dino",title:"What Dinosaur Are You?",icon:"🦖",
+results:[
+["T-Rex","Big presence, bigger roar, tiny arms you do not discuss. You run the room."],
+["Triceratops","Armored, loyal and ready to defend your herd. Nobody messes with your people."],
+["Velociraptor","Fast, clever and always three moves ahead. You and your crew are trouble."],
+["Brontosaurus","Gentle giant. Calm, steady and somehow everyone's comfort animal."],
+["Stegosaurus","Spiky on the outside, chill on the inside. You keep to yourself and that is fine."],
+["Pterodactyl","Technically not a dinosaur and you love that. Above it all, always."]],
+q:[
+["Group project role?",["Leader",0,2],["Defender of the plan",1,4],["Secret strategist",2,0],["Quiet heavy lifter",3,1]],
+["Lunch?",["Steak",0,2],["Big salad",1,3],["Whatever is fast",2,5],["Salad all day",3,4]],
+["Your arms are...",["Short but mighty",0,1],["Busy holding a shield",1,4],["Fast and clever",2,0],["Who needs arms",3,5]],
+["Conflict style?",["Roar",0,1],["Stand ground",1,4],["Outsmart",2,5],["Keep walking",3,4]],
+["Hangout spot?",["Top of the food chain",0,2],["The herd",1,3],["A tight crew",2,1],["High cliffs",5,3]],
+["Social battery?",["Huge presence",0,5],["Loyal circle",1,3],["Pack only",2,1],["Recharge alone",4,5]],
+["Fashion?",["Classic",0,3],["Armored",1,4],["Sleek",2,5],["Spiky accessories",4,1]],
+["A storm rolls in.",["Stand in it",0,1],["Shield the young",1,3],["Use the confusion",2,0],["Fly above it",5,2]],
+["Superpower wish?",["Pure fear factor",0,2],["Unbreakable",1,4],["Speed",2,5],["Flight",5,3]],
+["Legacy?",["Most famous",0,5],["Most dependable",1,3],["Smartest",2,0],["Gentle giant",3,4]]]},
+
+{id:"pizza",title:"What Pizza Topping Are You?",icon:"🍕",
+results:[
+["Pepperoni","The classic. Everyone's favorite and you know it. Crispy edges, no regrets."],
+["Pineapple","Controversial and proud. You start debates just by walking in."],
+["Anchovy","An acquired taste with a cult following. Rarely seen, never forgotten."],
+["Mushroom","Quiet, earthy and deeper than people think. You grew up in the dark and thrived."],
+["Jalapeno","Hot, quick and ready to make things interesting. Not everyone can handle you."],
+["Extra Cheese","Pure comfort. You make everything better and ask for nothing."]],
+q:[
+["At the party you are...",["Everyone's favorite",0,5],["The debate",1,2],["An acquired taste",2,3],["Quiet but deep",3,5]],
+["Pick a getaway.",["Classic city",0,5],["Tropical island",1,4],["Foggy fishing town",2,3],["Forest cabin",3,2]],
+["Spice level?",["Medium",0,5],["Sweet heat",1,4],["Salty",2,0],["Fire",4,1]],
+["People react to you with...",["A smile",0,5],["A gasp, then a try",1,2],["Running",2,4],["A slow nod",3,0]],
+["Your motto?",["Classics never die",0,3],["Rules are toppings",1,4],["Love me or leave",2,1],["Grow in the dark",3,2]],
+["Movie genre?",["Action",0,4],["Rom com",1,5],["Old noir",2,3],["Documentary",3,0]],
+["Best time of day?",["Lunch",0,5],["Sunset",1,3],["Dawn on the dock",2,3],["Midnight",4,2]],
+["You are crispy when...",["Always",0,4],["Grilled",1,0],["Packed in oil",2,5],["Never, I am soft",3,5]],
+["Group role?",["Glue",0,5],["Wild card",1,4],["Contrarian",2,1],["Philosopher",3,2]],
+["What do you add to life?",["Comfort",5,0],["Surprise",1,4],["Character",2,3],["Heat",4,0]]]},
+
+{id:"kitchen",title:"What Kitchen Appliance Are You?",icon:"🍳",
+results:[
+["Blender","Loud, fast and great at breaking problems down. Your energy is a smoothie of chaos."],
+["Slow Cooker","Low and slow wins. You show up late with the best food at the party."],
+["Toaster","Simple, reliable and you pop up right when needed. Everyone starts the day with you."],
+["Microwave","Instant results, lots of beeping. Impatient but undeniably useful."],
+["Espresso Machine","Precise, high pressure and a little fancy. People cannot function without you."],
+["Cast Iron Skillet","Built to outlast everyone. Seasoned by time and tougher every year."]],
+q:[
+["Morning routine?",["Loud and fast",0,4],["What morning",1,5],["Simple and quick",2,3],["Precise and caffeinated",4,0]],
+["Energy level?",["Max RPM",0,4],["Low and steady",1,5],["Pops up when ready",2,3],["Beeps a lot",3,0]],
+["Time to get ready?",["Thirty seconds",3,0],["Eight hours",1,5],["Two minutes",2,3],["Exactly 25 seconds",4,2]],
+["Your secret?",["I crush problems",0,5],["Patience",1,5],["Reliability",2,1],["Pressure",4,0]],
+["Weakness?",["Too noisy",0,3],["Too slow",1,5],["Burns things",2,4],["Uneven results",3,2]],
+["What lasts forever?",["Nothing, I break",0,3],["Leftovers",1,3],["Crumbs",2,0],["Me",5,1]],
+["Your fan club?",["Smoothie people",0,4],["Grandmas",1,5],["Kids",2,3],["Snobs",4,0]],
+["Pick a weekend.",["Gym and juice",0,4],["Chili cookoff",1,5],["Lazy brunch",2,1],["Campfire",5,1]],
+["Party flaw?",["Too loud",0,3],["Late, but bring food",1,5],["Leave early",2,3],["Steam at people",4,0]],
+["Life motto?",["Mix it up",0,4],["Low and slow",1,5],["Toast to that",2,3],["Seasoned by time",5,1]]]},
+
+{id:"weather",title:"What Weather Are You?",icon:"⛈️",
+results:[
+["Thunderstorm","Loud entrance, dramatic exit, everything is greener after you leave."],
+["Desert Heat","Relentless, unbothered and impossible to ignore. You are 118 in the shade."],
+["Morning Fog","Mysterious and quiet. People squint at you and wonder what you are hiding."],
+["Snow Day","Everyone cancels plans when you show up, and they love you for it."],
+["Rainbow","Rare, joyful and everybody stops to take a picture. You make the gloom worth it."],
+["Dust Devil","A small spinning tornado of chaos. Here, gone, and somehow your hat is missing."]],
+q:[
+["Your entrance?",["Loud",0,5],["Slow and heavy",1,2],["Barely noticed",2,3],["Everyone cheers",3,4]],
+["Mood at work?",["Intense",0,1],["Relentless",1,5],["Mysterious",2,0],["Makes people take a break",3,4]],
+["Pick a color.",["Purple gray",0,2],["Bright orange",1,5],["Silver white",2,3],["All of them",4,3]],
+["How do you leave?",["Suddenly",0,5],["I never leave",1,0],["Slowly fading",2,4],["Leave a mess for fun",5,3]],
+["Best friend?",["Lightning",0,1],["A cactus",1,5],["A lighthouse",2,0],["Hot cocoa",3,4]],
+["People prepare for you by...",["Unplugging stuff",0,3],["Drinking water",1,4],["Driving slow",2,3],["Buying bread",3,0]],
+["Hidden talent?",["Recharging the air",0,4],["Making mirages",1,2],["Hiding things",2,5],["Silence",3,2]],
+["What do you leave behind?",["Puddles",0,4],["Sunburns",1,5],["Damp hair",2,0],["Snowmen",3,4]],
+["Social style?",["Dramatic",0,5],["Unbothered",1,2],["Introverted",2,3],["Joy spreader",4,3]],
+["Song speed?",["Pounding",0,5],["Slow grind",1,0],["Ambient",2,3],["Upbeat",4,5]]]},
+
+{id:"cryptid",title:"What Cryptid Are You?",icon:"👣",
+results:[
+["Bigfoot","Gentle, private and great at hide and seek. Every photo of you is blurry on purpose."],
+["Mothman","Mysterious, a little ominous, very good at standing on bridges. Red eyes, big vibes."],
+["Chupacabra","Feral, hungry and a ranch legend. Lock up the goats, you are in town."],
+["Lake Monster","Ancient, patient and only surface once a decade. Tourists still wait for you."],
+["Jackalope","Part rabbit, part deer, fully a gift shop icon. Cute but do not test the antlers."],
+["Desert Alien","You came for the stars and stayed for the gas station jerky. Big eyes, bigger secrets."]],
+q:[
+["Your photos are always...",["Blurry",0,3],["Too dark",1,5],["Gross",2,4],["Underwater",3,0]],
+["Where you live?",["Deep woods",0,4],["Abandoned bridge",1,5],["Ranch outskirts",2,4],["Cold lake",3,0]],
+["Your hobby?",["Hiding",0,3],["Omens",1,5],["Snacking",2,4],["Long naps",3,0]],
+["Diet?",["Berries",0,4],["Porch lights",1,5],["Goats",2,0],["Fish and mystery",3,2]],
+["Social media?",["None",0,3],["Cryptic posts",1,5],["Gross videos",2,4],["One post per decade",3,1]],
+["Fans describe you as...",["Gentle giant",0,3],["Unsettling",1,2],["Feral",2,4],["Ancient",3,1]],
+["Pick a souvenir.",["Plaster footprint",0,4],["Red sunglasses",1,5],["Bite mark",2,0],["Lake postcard",3,4]],
+["Your speed?",["Calm stroll",0,3],["Flutter",1,5],["Sprint",2,4],["Glide",3,1]],
+["Weakness?",["Camera flash",0,1],["Bright lights",1,4],["Fences",2,0],["Sonar",3,5]],
+["Why do you hide?",["Peace",0,3],["Mystery",1,5],["Hunger",2,4],["Tradition",3,0]]]},
+
+{id:"tool",title:"What Tool Are You?",icon:"🔧",
+results:[
+["Duct Tape","Holds the whole world together and nobody says thank you. Legend status."],
+["Sledgehammer","Direct, heavy and very good at removing obstacles. One swing, problem solved."],
+["Multimeter","Quiet nerd energy. You find the fault while everyone else is guessing."],
+["Pocket Multitool","Ready for anything. Knife, pliers, bottle opener, emotional support."],
+["Level","Balanced, fair and always pointing out when things are crooked. Annoying but needed."],
+["Zip Tie","Cheap, strong and everywhere. Once you commit, there is no undoing it."]],
+q:[
+["A thing breaks.",["Tape it",0,5],["Hit it",1,0],["Test it",2,4],["Fold out a fix",3,2]],
+["Your style?",["Improvise",0,3],["Force",1,5],["Measure",2,4],["Everything at once",3,0]],
+["Ideal job?",["Emergency repair",0,5],["Demolition",1,0],["Troubleshooting",2,4],["Camping",3,0]],
+["Your weakness?",["Heat",0,5],["Precision",1,0],["Batteries",2,4],["Tiny blades",3,2]],
+["Friends rely on you to...",["Hold it together",0,5],["Break the wall",1,3],["Find the fault",2,4],["Have the thing",3,0]],
+["Pick a vibe.",["Scrappy",0,5],["Heavy",1,4],["Quiet nerd",2,4],["Prepared",3,2]],
+["Storage spot?",["Every drawer",0,3],["Truck bed",1,0],["Padded case",2,4],["Pocket",3,5]],
+["Speed?",["Instant",0,5],["One big swing",1,0],["Careful steps",2,4],["Depends on the blade",3,2]],
+["Your flaw?",["Leaves residue",0,5],["Overkill",1,0],["Overthinks",2,4],["Jack of all trades",3,0]],
+["Life motto?",["If it moves, tape it",0,5],["Swing big",1,0],["Measure twice",4,2],["Be ready",3,5]]]},
+
+{id:"plant",title:"What Houseplant Are You?",icon:"🪴",
+results:[
+["Cactus","Prickly, tough and thriving on neglect. Loyal to the few who get close."],
+["Monstera","Big, dramatic and the star of every room. Your leaves have holes and you call it style."],
+["Fern","Soft, ancient and a little sensitive. You need humidity and kindness."],
+["Succulent","Small, cute and low maintenance. You fit anywhere and survive anything."],
+["Venus Flytrap","Charming until someone gets too close. Snap."],
+["Pothos","Grows on everyone. You trail across every shelf and nobody minds."]],
+q:[
+["Water needs?",["Monthly",0,3],["Weekly",1,5],["Daily mist",2,1],["I catch my own",4,0]],
+["Personality?",["Prickly but loyal",0,4],["Big and dramatic",1,4],["Soft and shy",2,3],["Grows on anyone",5,1]],
+["Light?",["Full blast",0,3],["Bright indirect",1,5],["Shade",2,5],["Windowsill",3,0]],
+["What do you do with space?",["Stay compact",3,0],["Take the whole corner",1,5],["Spread low",2,5],["Climb the shelves",5,1]],
+["Social life?",["Few friends, deep",0,3],["Everyone knows me",1,5],["Bathroom hangouts",2,1],["I eat my guests",4,0]],
+["Under stress you...",["Thrive",0,4],["Droop dramatically",1,2],["Crisp up",2,3],["Snap shut",4,0]],
+["Pick a pot.",["Terracotta",0,3],["Huge ceramic",1,5],["Hanging basket",2,5],["Teacup",3,4]],
+["Your secret?",["I store water",0,3],["Holes in my leaves",1,2],["Ancient lineage",2,1],["Trigger hairs",4,2]],
+["Best owner?",["Forgetful",0,3],["Designer",1,4],["Gentle",2,5],["Curious kid",4,3]],
+["Motto?",["Tough love",0,4],["Go big",1,5],["Stay damp",2,1],["Hang in there",5,3]]]},
+
+{id:"critter",title:"What Desert Critter Are You?",icon:"🦎",
+results:[
+["Roadrunner","Zoom. You are already gone. Beep beep is your whole personality."],
+["Coyote","Clever, scrappy and always scheming. Your plans fail loudly and you try again."],
+["Desert Tortoise","Slow, wise and planning to live 100 years. You outlast every trend."],
+["Scorpion","Still, patient, then a strike. People check their boots for you."],
+["Jackrabbit","Giant ears, quick feet, always listening. You hear the gossip first."],
+["Gila Monster","Slow, spicy and covered in beaded armor. Leave you alone and nobody gets hurt."]],
+q:[
+["Your pace?",["Zoom",0,4],["Trot",1,0],["Slow forever",2,5],["Still, then strike",3,5]],
+["Mealtime?",["Snack on the run",0,4],["Whatever I can scheme",1,3],["Wildflowers",2,4],["Midnight hunt",3,1]],
+["Plan B?",["Outrun it",0,4],["Outsmart it",1,0],["Hide in my shell",2,5],["Sting it",3,5]],
+["Night or day?",["Day",0,2],["Dusk",1,4],["Early morning",2,0],["Deep night",3,1]],
+["Friends call you...",["Fast",0,4],["Sneaky",1,3],["Wise",2,5],["Spicy",5,3]],
+["Heat wave?",["Run faster",0,1],["Find shade and scheme",1,4],["Burrow and nap",2,5],["Under a rock",3,5]],
+["Pick a sound.",["Beep",0,4],["Howl",1,0],["Silence",2,5],["Click",3,1]],
+["Your ears are...",["Normal",0,1],["Pointy",1,4],["Tiny",2,5],["Giant",4,0]],
+["Lifespan goal?",["Live fast",0,4],["Survive anything",1,3],["100 years",2,5],["Outlast everyone",3,2]],
+["Your bite?",["Peck",0,1],["Snarl",1,0],["Gentle nibble",2,4],["Venom",5,3]]]}
+];
+
+const app=document.getElementById("app");
+let cur=null,qi=0,picks=[],order=[];
+
+function store(){try{return JSON.parse(localStorage.getItem("wau_wall")||"{}")}catch(e){return {}}}
+function save(id,data){try{const s=store();s[id]=data;localStorage.setItem("wau_wall",JSON.stringify(s))}catch(e){}}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),1600)}
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function home(){
+  const s=store();
+  app.innerHTML='<div class="grid">'+QUIZZES.map((z,i)=>
+    '<div class="tile" style="background:'+COLORS[i%COLORS.length]+'" onclick="start(\''+z.id+'\')">'+
+    (s[z.id]?'<div class="done">DONE</div>':'')+
+    '<div class="ic">'+z.icon+'</div><div class="nm">'+esc(z.title)+'</div></div>').join("")+'</div>';
+  scrollTo(0,0);
+}
+
+function start(id){cur=QUIZZES.find(z=>z.id===id);qi=0;picks=[];ask()}
+
+function ask(){
+  const q=cur.q[qi];
+  order=shuffle([0,1,2,3]);
+  const keys="ABCD";
+  app.innerHTML='<div class="panel"><div class="qhead"><span>'+cur.icon+' '+esc(cur.title)+'</span><span>'+(qi+1)+' / 10</span></div>'+
+    '<div class="bar"><div class="fill" style="width:'+(qi*10)+'%"></div></div>'+
+    '<div class="qtext">'+esc(q[0])+'</div>'+
+    order.map((o,k)=>'<button class="ans" onclick="pick('+o+')"><span>'+keys[k]+'</span>'+esc(q[o+1][0])+'</button>').join("")+'</div>';
+}
+
+function pick(o){picks.push(o);qi++;if(qi<cur.q.length)ask();else finish()}
+
+function tally(quiz,p){
+  const sc=new Array(quiz.results.length).fill(0);
+  p.forEach((o,i)=>{const a=quiz.q[i][o+1];sc[a[1]]+=2;sc[a[2]]+=1});
+  let best=0;sc.forEach((v,i)=>{if(v>sc[best])best=i});
+  return {sc,best};
+}
+
+function finish(){
+  const {sc,best}=tally(cur,picks);
+  const code=cur.id+"."+picks.join("");
+  save(cur.id,{best,code});
+  showResult(cur,sc,best,code);
+}
+
+function showResult(quiz,sc,best,code){
+  const r=quiz.results[best];
+  const max=Math.max(...sc)||1;
+  app.innerHTML='<div class="panel res"><div class="big">'+quiz.icon+'</div><div class="youare">YOU ARE</div>'+
+    '<h2>'+esc(r[0])+'</h2><p>'+esc(r[1])+'</p>'+
+    '<div class="meter">'+quiz.results.map((x,i)=>'<div class="mrow"><b>'+esc(x[0])+'</b><div class="mtrack"><div class="mfill" style="width:'+
+      Math.round(sc[i]/max*100)+'%;background:'+COLORS[i%COLORS.length]+'"></div></div></div>').join("")+'</div>'+
+    '<div class="small">Your match code. Send it to someone who took this quiz.</div>'+
+    '<div class="code" id="mycode">'+esc(code)+'</div>'+
+    '<div class="row"><button class="btn primary" onclick="copyCode(\''+code+'\',\''+esc(r[0]).replace(/'/g,"")+'\',\''+esc(quiz.title).replace(/'/g,"")+'\')">Copy and Share</button>'+
+    '<button class="btn pink" onclick="matchScreen(\''+code+'\')">Match With Someone</button>'+
+    '<button class="btn" onclick="start(\''+quiz.id+'\')">Retake</button>'+
+    '<button class="btn" onclick="home()">More Quizzes</button></div></div>';
+  scrollTo(0,0);
+}
+
+function copyCode(code,name,title){
+  const t=title+" I got "+name+"! My match code: "+code;
+  try{navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast(code))}catch(e){toast(code)}
+}
+
+function parseCode(c){
+  c=(c||"").trim().toLowerCase();
+  const m=c.match(/^([a-z]+)\.([0-3]{10})$/);
+  if(!m)return null;
+  const quiz=QUIZZES.find(z=>z.id===m[1]);
+  if(!quiz)return null;
+  return {quiz,picks:m[2].split("").map(Number)};
+}
+
+function matchScreen(mine){
+  const s=store();
+  const saved=Object.values(s).map(v=>v.code);
+  app.innerHTML='<div class="panel"><div class="qtext">💞 Compatibility Match</div>'+
+    '<div class="small">Both people take the same quiz. Paste both codes. The machine decides your destiny.</div>'+
+    '<div style="margin-top:14px"><b>Your code</b></div><input class="inp" id="c1" value="'+esc(mine||saved[0]||"")+'" placeholder="cheese.0123012301">'+
+    '<div style="margin-top:12px"><b>Their code</b></div><input class="inp" id="c2" placeholder="cheese.3210321032">'+
+    '<div class="row"><button class="btn pink" onclick="runMatch()">Calculate Love</button></div>'+
+    '<div class="match-out" id="mout"></div></div>';
+  scrollTo(0,0);
+}
+
+function runMatch(){
+  const a=parseCode(document.getElementById("c1").value);
+  const b=parseCode(document.getElementById("c2").value);
+  const out=document.getElementById("mout");
+  if(!a||!b){out.innerHTML='<div class="small">One of those codes is busted. Codes look like cheese.0123012301</div>';return}
+  if(a.quiz.id!==b.quiz.id){out.innerHTML='<div class="small">Different quizzes. You cannot compare a cheese to a dinosaur. Well, you can, but not here.</div>';return}
+  const q=a.quiz;
+  const ta=tally(q,a.picks),tb=tally(q,b.picks);
+  let same=0;a.picks.forEach((p,i)=>{if(p===b.picks[i])same++});
+  let dot=0,na=0,nb=0;ta.sc.forEach((v,i)=>{dot+=v*tb.sc[i];na+=v*v;nb+=tb.sc[i]*tb.sc[i]});
+  const cos=(na&&nb)?dot/Math.sqrt(na*nb):0;
+  let pct=Math.round(same*4+cos*50+(ta.best===tb.best?10:0));
+  pct=Math.max(1,Math.min(100,pct));
+  const verdict=pct>=85?"Soulmates. Book the venue.":pct>=65?"Strong match. Go get pancakes.":pct>=45?"Could work with effort and snacks.":pct>=25?"Opposites attract, allegedly.":"Run. Both directions.";
+  out.innerHTML='<div class="pct">'+pct+'%</div><div class="qtext" style="margin:0">'+verdict+'</div>'+
+    '<div class="small">'+esc(q.results[ta.best][0])+' + '+esc(q.results[tb.best][0])+'</div>'+
+    '<div class="small">Same answers on '+same+' of 10 questions</div>';
+}
+
+function wall(){
+  const s=store();
+  const done=QUIZZES.filter(z=>s[z.id]);
+  app.innerHTML='<div class="panel"><div class="qtext">📌 My Wall</div><div class="small">'+done.length+' of '+QUIZZES.length+' quizzes complete</div>'+
+    (done.length?'<div class="wall">'+done.map((z,i)=>'<div class="wcard" style="background:'+COLORS[QUIZZES.indexOf(z)%COLORS.length]+'">'+
+      '<div class="q">'+z.icon+' '+esc(z.title.toUpperCase())+'</div><div class="r">'+esc(z.results[s[z.id].best][0])+'</div></div>').join("")+'</div>'
+      :'<div class="small" style="margin-top:12px">Take a quiz and your results stack up here.</div>')+
+    '<div class="row"><button class="btn primary" onclick="home()">Take More</button></div></div>';
+  scrollTo(0,0);
+}
+
+home();
+</script>
+</body>
+</html>
