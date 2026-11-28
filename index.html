@@ -568,6 +568,34 @@ q:[
 ["Motto?",["Who?",0,1],["Remember everything",1,0],["Stand out",2,3],["Soar",5,0]]]}
 ];
 
+const BIG=[
+["Am the life of the party.",0,1],["Have little concern for others.",1,-1],["Am always prepared.",2,1],["Get stressed out easily.",3,-1],["Have a rich vocabulary.",4,1],
+["Don't talk a lot.",0,-1],["Am interested in people.",1,1],["Leave my belongings around.",2,-1],["Am relaxed most of the time.",3,1],["Have difficulty understanding abstract ideas.",4,-1],
+["Am comfortable around people.",0,1],["Insult people.",1,-1],["Pay attention to details.",2,1],["Worry about things.",3,-1],["Have a vivid imagination.",4,1],
+["Keep in the background.",0,-1],["Sympathize with others.",1,1],["Make a mess of things.",2,-1],["Am seldom blue.",3,1],["Am not interested in abstract ideas.",4,-1],
+["Start conversations.",0,1],["Am not interested in other people's problems.",1,-1],["Get chores done right away.",2,1],["Am easily disturbed.",3,-1],["Have excellent ideas.",4,1],
+["Have little to say.",0,-1],["Have a soft heart.",1,1],["Often forget to put things back in their proper place.",2,-1],["Get upset easily.",3,-1],["Do not have a good imagination.",4,-1],
+["Talk to a lot of different people at parties.",0,1],["Am not really interested in others.",1,-1],["Like order.",2,1],["Change my mood a lot.",3,-1],["Am quick to understand things.",4,1],
+["Don't like to draw attention to myself.",0,-1],["Take time out for others.",1,1],["Shirk my duties.",2,-1],["Have frequent mood swings.",3,-1],["Use difficult words.",4,1],
+["Don't mind being the center of attention.",0,1],["Pick up on others' emotions.",1,1],["Follow a schedule.",2,1],["Get irritated easily.",3,-1],["Spend time reflecting on things.",4,1],
+["Am quiet around strangers.",0,-1],["Make people comfortable.",1,1],["Am exacting in my work.",2,1],["Am often blue.",3,-1],["Am full of ideas.",4,1]];
+const TRAITS=["Social","Kind","Organized","Calm","Imaginative"];
+const LIKERT=["Very inaccurate","Mostly inaccurate","Neither","Mostly accurate","Very accurate"];
+// Trait profile per result, order: Social Kind Organized Calm Imaginative
+const PROFILES={
+cheese:"00+++ 0-++0 +0-0+ ++0+0 -+++- +-0-+",car:"+00+- 0++0- ++-++ +--0+ -0+++ +0--+",
+lover:"-+++0 +0--0 -+0-+ 0+++- +0-++ ++-00",date:"0+--+ -0+++ 00++0 ++-00 -+++0 +0-0+",
+dino:"+-000 0+++- +-+0+ -+0+- -0+00 00-0+",pizza:"++0+- +0-0+ --00+ -+0++ +---0 0+0+-",
+kitchen:"+0--0 -+++0 0+0+- 00--- +-+-+ -0++0",weather:"+-0-0 0-++- -000+ 0+-+0 ++0++ +0--+",
+cryptid:"-+0+- -00-+ +---0 -0++0 ++-0+ 00+0+",tool:"0+-++ +-00- -0+0+ 0++0+ -0++- 00+0-",
+plant:"--++0 +000+ -+0-+ 0+++- +-0-+ ++0+0",critter:"+0-00 +--0+ -+++0 --+00 0+0-0 --0+-",
+sandwich:"0+0+- 00++0 +-00+ ++-0- +---- -++0+",dog:"++0+0 00+-+ +-0-- -+-+- +0--+ 0+-0+",
+font:"++-00 -0++0 -0+0- 0+--+ --+0+ 0--0+",sign:"0-+0- 0+0+0 -0+0- -+0-+ +0-++ --0-0",
+sea:"-000+ 0-++- ++0+0 -+++0 00-+- --0-+",planet:"+000+ +0++0 +++00 -00-+ -+--0 0+0+0",
+instrument:"+0+0- -++-+ -+++0 ++-00 +0-+- 0-0-+",tree:"0+++0 -+0-+ -00++ 00++- ++-+0 -0+++",
+dessert:"++0+- 00+0+ ++-00 -0+0+ ++-+0 --+00",shoe:"+-0+0 +0+-0 ++-+0 00+-+ -0++- -+-00",
+coffee:"-0++- 0+00+ +-+-0 ++-0- -00++ -+0+0",bird:"-0+++ 0-+0+ ++-00 +00-0 00-+- +-++0"};
+
 const HEX=["#ffd23f","#3bceac","#ee4266","#4d9de0","#ff8c42","#7bc950","#a27bd8"];
 const PHRASE={cheese:"is basically {r}",car:"drives a {r}",lover:"loves like {r}",date:"dreams of a {r} first date",
 dino:"roars like the {r}",pizza:"tastes like {r}",kitchen:"cooks like the {r}",weather:"rolls in like {r}",
@@ -587,10 +615,62 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 
 function home(){
   const s=store();
-  app.innerHTML='<div class="grid">'+QUIZZES.map((z,i)=>
+  app.innerHTML='<div class="tile" style="background:#a27bd8;min-height:0;padding:18px;margin-top:6px" onclick="bigStart()">'+
+    '<div class="nm" style="font-size:1.4rem;font-family:Impact,\'Arial Black\',sans-serif;letter-spacing:1px">🧠 THE BIG TEST</div>'+
+    '<div style="font-size:.9rem">50 questions from a real personality test. Unlocks all '+QUIZZES.length+' results at once.</div></div>'+
+    '<div class="grid">'+QUIZZES.map((z,i)=>
     '<div class="tile" style="background:'+COLORS[i%COLORS.length]+'" onclick="start(\''+z.id+'\')">'+
     (s[z.id]?'<div class="done">DONE</div>':'')+
     '<div class="ic">'+z.icon+'</div><div class="nm">'+esc(z.title)+'</div></div>').join("")+'</div>';
+  scrollTo(0,0);
+}
+
+let bigAns=[];
+function bigStart(){bigAns=[];bigAsk()}
+function bigAsk(){
+  const i=bigAns.length;
+  app.innerHTML='<div class="panel"><div class="qhead"><span>🧠 THE BIG TEST</span><span>'+(i+1)+' / '+BIG.length+'</span></div>'+
+    '<div class="bar"><div class="fill" style="width:'+(i/BIG.length*100)+'%"></div></div>'+
+    '<div class="small" style="margin-bottom:6px">How well does this describe you?</div>'+
+    '<div class="qtext">I '+esc(BIG[i][0].charAt(0).toLowerCase()+BIG[i][0].slice(1))+'</div>'+
+    LIKERT.map((l,k)=>'<button class="ans" onclick="bigPick('+(k+1)+')"><span>'+(k+1)+'</span>'+l+'</button>').join("")+
+    (i?'<div class="row"><button class="btn" onclick="bigAns.pop();bigAsk()">Back</button></div>':'')+'</div>';
+}
+function bigPick(v){bigAns.push(v);if(bigAns.length<BIG.length)bigAsk();else bigFinish()}
+
+function traitScores(ans){
+  const t=[0,0,0,0,0];
+  ans.forEach((v,i)=>{const [_,f,k]=BIG[i];t[f]+=k>0?v-3:3-v});
+  return t.map(x=>x/20);
+}
+function profileMatch(id,t){
+  const groups=PROFILES[id].split(" ");
+  let best=0,bs=-1e9;
+  groups.forEach((g,ri)=>{
+    let sc=0;
+    for(let k=0;k<5;k++){const c=g[k];const p=c==="+"?1:c==="-"?-1:0;sc+=p===0?-Math.abs(t[k])*0.3:p*t[k]}
+    if(sc>bs){bs=sc;best=ri}
+  });
+  return best;
+}
+function bigFinish(){
+  const t=traitScores(bigAns);
+  const code="big."+bigAns.join("");
+  QUIZZES.forEach(z=>save(z.id,{best:profileMatch(z.id,t),code:null}));
+  save("_big",{code,t});
+  bigResult(t,code);
+}
+function bigResult(t,code){
+  const s=store();
+  app.innerHTML='<div class="panel res"><div class="big">🧠</div><div class="youare">YOUR BIG TEST PROFILE</div>'+
+    '<div class="meter" style="margin-top:14px">'+TRAITS.map((n,i)=>'<div class="mrow"><b>'+n+'</b><div class="mtrack"><div class="mfill" style="width:'+
+      Math.round((t[i]+1)*50)+'%;background:'+HEX[i]+'"></div></div></div>').join("")+'</div>'+
+    '<div class="wall" style="text-align:left">'+QUIZZES.map((z,i)=>'<div class="wcard" style="background:'+HEX[i%HEX.length]+'">'+
+      '<div class="q" style="font-size:.7rem;font-weight:bold">'+z.icon+' '+esc(z.title.toUpperCase())+'</div><div class="r" style="font-weight:bold">'+esc(z.results[s[z.id].best][0])+'</div></div>').join("")+'</div>'+
+    '<div class="small" style="margin-top:14px">Your Big Test match code</div><div class="code">'+esc(code)+'</div>'+
+    '<div class="row"><button class="btn pink" onclick="matchScreen(\''+code+'\')">Match With Someone</button>'+
+    '<button class="btn primary" onclick="wall()">My Wall</button><button class="btn" onclick="home()">Home</button></div>'+
+    '<div class="small" style="margin-top:14px">Questions adapted from the International Personality Item Pool, public domain.</div></div>';
   scrollTo(0,0);
 }
 
@@ -656,7 +736,7 @@ function parseCode(c){
 
 function matchScreen(mine){
   const s=store();
-  const saved=Object.values(s).map(v=>v.code);
+  const saved=[s._big&&s._big.code].concat(Object.values(s).map(v=>v.code)).filter(Boolean);
   app.innerHTML='<div class="panel"><div class="qtext">💞 Compatibility Match</div>'+
     '<div class="small">Both people take the same quiz. Paste both codes. The machine decides your destiny.</div>'+
     '<div style="margin-top:14px"><b>Your code</b></div><input class="inp" id="c1" value="'+esc(mine||saved[0]||"")+'" placeholder="cheese.0123012301">'+
@@ -667,9 +747,23 @@ function matchScreen(mine){
 }
 
 function runMatch(){
-  const a=parseCode(document.getElementById("c1").value);
-  const b=parseCode(document.getElementById("c2").value);
   const out=document.getElementById("mout");
+  const r1=document.getElementById("c1").value.trim().toLowerCase(),r2=document.getElementById("c2").value.trim().toLowerCase();
+  const bigRe=/^big\.([1-5]{50})$/;
+  if(bigRe.test(r1)||bigRe.test(r2)){
+    if(!(bigRe.test(r1)&&bigRe.test(r2))){out.innerHTML='<div class="small">Big Test codes only match other Big Test codes.</div>';return}
+    const ta=traitScores(r1.match(bigRe)[1].split("").map(Number)),tb=traitScores(r2.match(bigRe)[1].split("").map(Number));
+    let d=0;ta.forEach((v,i)=>d+=Math.abs(v-tb[i]));
+    const pct=Math.max(1,Math.min(100,Math.round(100-d/10*100*1.6)));
+    let same=0;QUIZZES.forEach(z=>{if(profileMatch(z.id,ta)===profileMatch(z.id,tb))same++});
+    const verdict=pct>=85?"Soulmates. Book the venue.":pct>=65?"Strong match. Go get pancakes.":pct>=45?"Could work with effort and snacks.":pct>=25?"Opposites attract, allegedly.":"Run. Both directions.";
+    out.innerHTML='<div class="pct">'+pct+'%</div><div class="qtext" style="margin:0">'+verdict+'</div>'+
+      '<div class="small">Same result on '+same+' of '+QUIZZES.length+' quizzes</div>'+
+      '<div class="meter" style="margin-top:10px">'+TRAITS.map((n,i)=>'<div class="mrow"><b>'+n+'</b><span>'+Math.round((ta[i]+1)*50)+' vs '+Math.round((tb[i]+1)*50)+'</span></div>').join("")+'</div>';
+    return;
+  }
+  const a=parseCode(r1);
+  const b=parseCode(r2);
   if(!a||!b){out.innerHTML='<div class="small">One of those codes is busted. Codes look like cheese.0123012301</div>';return}
   if(a.quiz.id!==b.quiz.id){out.innerHTML='<div class="small">Different quizzes. You cannot compare a cheese to a dinosaur. Well, you can, but not here.</div>';return}
   const q=a.quiz;
